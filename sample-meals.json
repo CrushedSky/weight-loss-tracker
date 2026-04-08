@@ -1,0 +1,129 @@
+[
+  {
+    "id": "m1",
+    "name": "Protein Power Bowl",
+    "emoji": "🥗",
+    "type": "lunch",
+    "calories": 480,
+    "protein": 42,
+    "carbs": 35,
+    "fat": 18,
+    "ingredients": [
+      { "item": "Grilled chicken breast", "amount": "180g", "calories": 220 },
+      { "item": "Brown rice", "amount": "100g cooked", "calories": 130 },
+      { "item": "Steamed broccoli", "amount": "150g", "calories": 45 },
+      { "item": "Cherry tomatoes", "amount": "80g", "calories": 20 },
+      { "item": "Olive oil", "amount": "1 tbsp", "calories": 65 }
+    ],
+    "spices": ["Turmeric", "Black pepper", "Garlic powder", "Cumin"],
+    "flavorNotes": "Earthy and warming with a subtle heat. The turmeric adds anti-inflammatory benefits.",
+    "prepTime": 20,
+    "bulk": true
+  },
+  {
+    "id": "m2",
+    "name": "Greek Yogurt Parfait",
+    "emoji": "🫙",
+    "type": "breakfast",
+    "calories": 285,
+    "protein": 22,
+    "carbs": 38,
+    "fat": 6,
+    "ingredients": [
+      { "item": "Greek yogurt (0% fat)", "amount": "200g", "calories": 110 },
+      { "item": "Mixed berries (frozen/fresh)", "amount": "100g", "calories": 55 },
+      { "item": "Rolled oats", "amount": "40g", "calories": 90 },
+      { "item": "Honey", "amount": "1 tsp", "calories": 21 },
+      { "item": "Chia seeds", "amount": "10g", "calories": 48 }
+    ],
+    "spices": ["Cinnamon", "Vanilla extract"],
+    "flavorNotes": "Sweet and creamy with tangy berry notes. Cinnamon adds warmth and helps regulate blood sugar.",
+    "prepTime": 5,
+    "bulk": false
+  },
+  {
+    "id": "m3",
+    "name": "Turkey & Veggie Stir-Fry",
+    "emoji": "🥘",
+    "type": "dinner",
+    "calories": 520,
+    "protein": 48,
+    "carbs": 40,
+    "fat": 16,
+    "ingredients": [
+      { "item": "Ground turkey (93% lean)", "amount": "200g", "calories": 240 },
+      { "item": "Mixed bell peppers", "amount": "200g", "calories": 55 },
+      { "item": "Zucchini", "amount": "150g", "calories": 25 },
+      { "item": "Quinoa", "amount": "80g cooked", "calories": 120 },
+      { "item": "Soy sauce (low sodium)", "amount": "2 tbsp", "calories": 18 },
+      { "item": "Sesame oil", "amount": "1 tsp", "calories": 40 }
+    ],
+    "spices": ["Ginger", "Garlic", "Red pepper flakes", "Chinese five spice"],
+    "flavorNotes": "Bold umami flavor with Asian-inspired aromatics. Ginger aids digestion and adds a spicy kick.",
+    "prepTime": 25,
+    "bulk": true
+  },
+  {
+    "id": "m4",
+    "name": "Overnight Oats",
+    "emoji": "🌾",
+    "type": "breakfast",
+    "calories": 340,
+    "protein": 18,
+    "carbs": 52,
+    "fat": 8,
+    "ingredients": [
+      { "item": "Rolled oats", "amount": "80g", "calories": 180 },
+      { "item": "Almond milk (unsweetened)", "amount": "200ml", "calories": 30 },
+      { "item": "Protein powder (vanilla)", "amount": "25g", "calories": 100 },
+      { "item": "Banana (small)", "amount": "1 medium", "calories": 90 },
+      { "item": "Almond butter", "amount": "1 tsp", "calories": 30 }
+    ],
+    "spices": ["Cinnamon", "Nutmeg", "Cardamom"],
+    "flavorNotes": "Creamy and naturally sweet. Cardamom adds an exotic floral note that pairs beautifully with banana.",
+    "prepTime": 5,
+    "bulk": true
+  },
+  {
+    "id": "m5",
+    "name": "Baked Salmon & Asparagus",
+    "emoji": "🐟",
+    "type": "dinner",
+    "calories": 445,
+    "protein": 46,
+    "carbs": 12,
+    "fat": 24,
+    "ingredients": [
+      { "item": "Atlantic salmon fillet", "amount": "170g", "calories": 300 },
+      { "item": "Asparagus spears", "amount": "200g", "calories": 40 },
+      { "item": "Lemon", "amount": "1 whole", "calories": 20 },
+      { "item": "Olive oil", "amount": "1 tbsp", "calories": 65 },
+      { "item": "Cherry tomatoes", "amount": "60g", "calories": 18 }
+    ],
+    "spices": ["Dill", "Paprika", "Lemon pepper", "Rosemary", "Sea salt"],
+    "flavorNotes": "Light, fresh, and herbaceous. Rich omega-3s from salmon support metabolism and brain health.",
+    "prepTime": 30,
+    "bulk": false
+  },
+  {
+    "id": "m6",
+    "name": "Chickpea Veggie Wrap",
+    "emoji": "🌯",
+    "type": "lunch",
+    "calories": 390,
+    "protein": 18,
+    "carbs": 58,
+    "fat": 10,
+    "ingredients": [
+      { "item": "Whole wheat tortilla", "amount": "1 large", "calories": 130 },
+      { "item": "Canned chickpeas (drained)", "amount": "120g", "calories": 140 },
+      { "item": "Spinach leaves", "amount": "60g", "calories": 15 },
+      { "item": "Cucumber", "amount": "80g", "calories": 12 },
+      { "item": "Hummus", "amount": "40g", "calories": 93 }
+    ],
+    "spices": ["Za'atar", "Sumac", "Cumin", "Lemon juice"],
+    "flavorNotes": "Mediterranean-inspired with tangy sumac and herby za'atar. High fiber for sustained energy.",
+    "prepTime": 10,
+    "bulk": true
+  }
+]

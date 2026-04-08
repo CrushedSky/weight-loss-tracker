@@ -1,0 +1,47 @@
+[
+  {
+    "id": "e1",
+    "date": "2025-01-06",
+    "type": "stairmaster",
+    "duration": 30,
+    "level": 8,
+    "caloriesBurned": 310,
+    "notes": "Solid session, felt strong"
+  },
+  {
+    "id": "e2",
+    "date": "2025-01-06",
+    "type": "sauna",
+    "duration": 20,
+    "temperature": 185,
+    "caloriesBurned": 60,
+    "notes": "Post-workout sauna"
+  },
+  {
+    "id": "e3",
+    "date": "2025-01-05",
+    "type": "stairmaster",
+    "duration": 25,
+    "level": 7,
+    "caloriesBurned": 255,
+    "notes": ""
+  },
+  {
+    "id": "e4",
+    "date": "2025-01-04",
+    "type": "stairmaster",
+    "duration": 35,
+    "level": 9,
+    "caloriesBurned": 380,
+    "notes": "New personal best!"
+  },
+  {
+    "id": "e5",
+    "date": "2025-01-04",
+    "type": "sauna",
+    "duration": 15,
+    "temperature": 180,
+    "caloriesBurned": 45,
+    "notes": ""
+  }
+]

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WL Tracker">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="description" content="Track your weight loss journey with exercise, nutrition, and biometrics.">
+
+  <title>Weight Loss Tracker</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon">⚖️</div>
+        <div class="header-title">
+          Weight Loss
+          <small>Tracker PWA</small>
+        </div>
+      </div>
+      <div class="header-date" id="header-date">Today</div>
+    </header>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section class="page active" id="page-dashboard">
+
+      <!-- Daily Fact -->
+      <div class="fact-card animate-slide">
+        <div class="fact-label">💡 Daily Fact</div>
+        <div class="fact-text" id="fact-text">Loading...</div>
+      </div>
+
+      <!-- Weight & Log -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">Current Weight</span>
+          <span class="card-change positive" id="dash-weight-change">—</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:14px">
+          <span class="card-value" id="dash-weight">—</span>
+          <span class="card-unit">lbs</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0">
+            <input type="number" id="input-weight" class="form-control" placeholder="Enter weight (lbs)" step="0.1" min="50" max="700">
+          </div>
+          <button class="btn btn-primary" id="btn-log-weight">Log Weight</button>
+        </div>
+        <div class="form-row mt-8">
+          <div class="form-group" style="margin-bottom:0">
+            <input type="number" id="input-bf" class="form-control" placeholder="Body fat %" step="0.1" min="3" max="60">
+          </div>
+          <button class="btn btn-outline" id="btn-log-bf">Log BF%</button>
+        </div>
+        <div style="margin-top:6px;font-size:0.78rem;color:var(--text3)">Current BF: <span id="current-bf" style="color:var(--text2)">—</span></div>
+      </div>
+
+      <!-- Goal Progress -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">Goal Progress</span>
+          <span class="badge badge-primary" id="goal-progress-pct">0%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text2);margin-bottom:8px">
+          <span id="goal-current-lbs">—</span>
+          <span>Target: <span id="goal-target" style="color:var(--accent3)">—</span></span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="goal-progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Today's Calories -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">Today's Calories</span>
+          <span style="font-size:0.8rem;color:var(--text2)">Goal: <span id="cal-goal" class="text-mono">—</span></span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:10px">
+          <span class="card-value" id="today-cals" style="color:var(--accent)">0</span>
+          <span class="card-unit">kcal</span>
+          <span style="font-size:0.82rem;color:var(--text2);margin-left:4px">· <span id="nut-cal-remain">—</span> remaining</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="cal-progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Projection -->
+      <div class="projection-highlight animate-slide">
+        <div style="font-size:0.72rem;color:var(--primary-l);text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:8px">📈 Weight Loss Projection</div>
+        <div class="projection-value" id="proj-weeks">—</div>
+        <div class="projection-label">weeks to reach your goal</div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-top:6px">Estimated: <strong id="proj-date" style="color:var(--accent3)">—</strong></div>
+        <div class="projection-details">
+          <div class="proj-stat">
+            <div class="proj-stat-val text-accent" id="proj-deficit">—</div>
+            <div class="proj-stat-lbl">Cal Deficit/Day</div>
+          </div>
+          <div class="proj-stat">
+            <div class="proj-stat-val text-primary" id="proj-weekly">—</div>
+            <div class="proj-stat-lbl">Lbs Lost/Week</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Biometric Score (compact) -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">Biometric Score</span>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('biometrics')">Log Data</button>
+        </div>
+        <div class="score-ring-wrap">
+          <div class="score-ring">
+            <div id="bio-score-ring"></div>
+            <div class="score-ring-text">
+              <span class="score-number" id="bio-score-val">—</span>
+              <span class="score-label">/ 100</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:0.9rem;color:var(--text);font-weight:600">Daily Health Score</div>
+            <div style="font-size:0.8rem;color:var(--text2);margin-top:4px">Based on heart rate, steps & sleep</div>
+            <div style="font-size:0.8rem;color:var(--accent);margin-top:6px;font-weight:600" id="bio-bonus-label-dash">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">🔥 Logging Streak</span>
+          <span class="badge badge-accent" id="streak-count">0 days</span>
+        </div>
+        <div class="streak-row" id="streak-dots"></div>
+      </div>
+
+      <!-- Weight Chart -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">Weight History</span>
+          <span style="font-size:0.75rem;color:var(--text3)">Last 14 entries</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="weight-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Projection Chart -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <span class="card-title">16-Week Projection</span>
+        </div>
+        <div class="chart-wrap-tall">
+          <canvas id="projection-chart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== EXERCISE PAGE ===== -->
+    <section class="page" id="page-exercise">
+
+      <div class="section-title">
+        <span class="section-icon">🪜</span>
+        <h2>Exercise Tracker</h2>
+      </div>
+
+      <!-- Weekly Stats -->
+      <div class="metric-grid">
+        <div class="metric-card">
+          <span class="metric-icon">🔥</span>
+          <div class="metric-label">Week Cals</div>
+          <div class="metric-value" id="ex-week-cals">0</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-icon">⏱️</span>
+          <div class="metric-label">Week Mins</div>
+          <div class="metric-value" id="ex-week-mins">0</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-icon">🪜</span>
+          <div class="metric-label">Stairmaster</div>
+          <div class="metric-value" id="ex-stairmaster-sessions">0</div>
+          <div class="metric-sub">sessions this week</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-icon">🧖</span>
+          <div class="metric-label">Sauna</div>
+          <div class="metric-value" id="ex-sauna-sessions">0</div>
+          <div class="metric-sub">sessions this week</div>
+        </div>
+      </div>
+
+      <!-- Calorie Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Daily Calories Burned</span>
+          <span style="font-size:0.75rem;color:var(--text3)">14 days</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="exercise-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Log Stairmaster -->
+      <div class="card">
+        <div class="collapsible-trigger open" onclick="toggleCollapsible(this)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.3rem">🪜</span>
+            <h3 style="font-size:0.95rem">Log Stairmaster Session</h3>
+          </div>
+          <span class="collapsible-arrow">▾</span>
+        </div>
+        <div class="collapsible-body open" style="max-height:400px">
+          <div style="padding-top:14px">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Duration (min)</label>
+                <input type="number" id="sm-duration" class="form-control" placeholder="e.g. 30" min="1" max="180">
+              </div>
+              <div class="form-group">
+                <label>Level (1–20)</label>
+                <input type="number" id="sm-level" class="form-control" placeholder="e.g. 8" min="1" max="20" value="8">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Notes (optional)</label>
+              <input type="text" id="sm-notes" class="form-control" placeholder="How did it feel?">
+            </div>
+            <div style="font-size:0.85rem;color:var(--accent);min-height:1.2em;margin-bottom:12px" id="sm-cal-preview"></div>
+            <button class="btn btn-primary btn-block" onclick="logStairmaster()">🪜 Log Stairmaster</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Sauna -->
+      <div class="card">
+        <div class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.3rem">🧖</span>
+            <h3 style="font-size:0.95rem">Log Sauna Session</h3>
+          </div>
+          <span class="collapsible-arrow">▾</span>
+        </div>
+        <div class="collapsible-body">
+          <div style="padding-top:14px">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Duration (min)</label>
+                <input type="number" id="sauna-duration" class="form-control" placeholder="e.g. 20" min="1" max="60">
+              </div>
+              <div class="form-group">
+                <label>Temperature (°F)</label>
+                <input type="number" id="sauna-temp" class="form-control" placeholder="e.g. 185" min="120" max="220" value="185">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Notes (optional)</label>
+              <input type="text" id="sauna-notes" class="form-control" placeholder="Post-workout, meditation, etc.">
+            </div>
+            <div style="font-size:0.85rem;color:var(--accent);min-height:1.2em;margin-bottom:12px" id="sauna-cal-preview"></div>
+            <button class="btn btn-accent btn-block" onclick="logSauna()">🧖 Log Sauna</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Sessions</span>
+        </div>
+        <div class="entry-list" id="exercise-list">
+          <div class="empty-state"><div class="empty-icon">🏃</div><p>No sessions logged yet.</p></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== NUTRITION PAGE ===== -->
+    <section class="page" id="page-nutrition">
+
+      <div class="section-title">
+        <span class="section-icon">🥗</span>
+        <h2>Nutrition & Meals</h2>
+      </div>
+
+      <!-- Today's Stats -->
+      <div class="metric-grid">
+        <div class="metric-card" style="--accent-glow:rgba(255,138,101,0.2)">
+          <span class="metric-icon">🔥</span>
+          <div class="metric-label">Calories</div>
+          <div class="metric-value text-accent" id="nut-cals">0</div>
+          <div class="metric-sub">of <span id="nut-cal-goal2">—</span> goal</div>
+        </div>
+        <div class="metric-card" style="--accent-glow:rgba(100,181,246,0.2)">
+          <span class="metric-icon">💪</span>
+          <div class="metric-label">Protein</div>
+          <div class="metric-value text-blue" id="nut-protein">0g</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-icon">🌾</span>
+          <div class="metric-label">Carbs</div>
+          <div class="metric-value" id="nut-carbs">0g</div>
+        </div>
+        <div class="metric-card" style="--accent-glow:rgba(129,199,132,0.2)">
+          <span class="metric-icon">🥑</span>
+          <div class="metric-label">Fat</div>
+          <div class="metric-value text-green" id="nut-fat">0g</div>
+        </div>
+      </div>
+
+      <!-- Calorie bar -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Today's Intake</span>
+          <span style="font-size:0.8rem;color:var(--text2)"><span id="nut-cal-remain2" style="color:var(--accent3)">—</span> cal remaining</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="nut-cal-bar" style="width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text3);margin-top:6px">
+          <span>0</span>
+          <span id="nut-cal-goal">—</span>
+        </div>
+      </div>
+
+      <!-- Today's log -->
+      <div class="card">
+        <div class="collapsible-trigger open" onclick="toggleCollapsible(this)">
+          <div class="card-title">Today's Meals</div>
+          <span class="collapsible-arrow">▾</span>
+        </div>
+        <div class="collapsible-body open" style="max-height:400px">
+          <div id="nutrition-log-list" style="padding-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- Meal Filter -->
+      <div class="section-title" style="margin-top:8px">
+        <span class="section-icon">📋</span>
+        <h2>Meal Planner</h2>
+      </div>
+
+      <div class="form-group">
+        <select id="meal-filter" class="form-control">
+          <option value="all">All Meals</option>
+          <option value="breakfast">Breakfast</option>
+          <option value="lunch">Lunch</option>
+          <option value="dinner">Dinner</option>
+          <option value="bulk">Bulk-Friendly</option>
+        </select>
+      </div>
+
+      <!-- Meal Cards -->
+      <div id="meal-cards"></div>
+
+      <!-- Vitamins -->
+      <div class="section-divider"></div>
+
+      <div class="section-title">
+        <span class="section-icon">💊</span>
+        <h2>Vitamin Tracking</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Daily Supplements</span>
+          <span class="badge badge-green" id="vit-bonus">+0 cal/day</span>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text2);margin-bottom:14px">Set your daily intake. Optimal vitamins provide a metabolism bonus to your projections.</p>
+        <div id="vitamin-list"></div>
+      </div>
+
+      <!-- Grocery List -->
+      <div class="card">
+        <div class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.2rem">🛒</span>
+            <h3 style="font-size:0.95rem">Weekly Grocery List</h3>
+          </div>
+          <span class="collapsible-arrow">▾</span>
+        </div>
+        <div class="collapsible-body">
+          <div id="grocery-list" style="padding-top:8px">
+            <p class="text-muted text-sm">Based on bulk-friendly meals.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== BIOMETRICS PAGE ===== -->
+    <section class="page" id="page-biometrics">
+
+      <div class="section-title">
+        <span class="section-icon">💓</span>
+        <h2>Biometrics</h2>
+      </div>
+
+      <!-- Score Ring -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Daily Health Score</span>
+          <span class="badge badge-primary" id="bio-bonus-label">—</span>
+        </div>
+        <div class="score-ring-wrap" style="justify-content:center;flex-direction:column;text-align:center;padding:16px 0">
+          <div class="score-ring" style="margin:0 auto">
+            <div id="bio-score-ring-big"></div>
+            <div class="score-ring-text">
+              <span class="score-number" id="bio-score-num-big" style="font-size:1.6rem">—</span>
+              <span class="score-label">/ 100</span>
+            </div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text2);margin-top:12px">Score affects your daily calorie deficit projection</p>
+        </div>
+
+        <!-- Individual metric bars -->
+        <div style="margin-top:16px">
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+              <span style="color:var(--text2)">❤️ Heart Rate</span>
+              <span class="text-mono" style="color:var(--danger)" id="hr-val">—</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="hr-bar" style="width:0%;background:linear-gradient(90deg,#ef5350,#ef535088)"></div></div>
+          </div>
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+              <span style="color:var(--text2)">🦶 Steps</span>
+              <span class="text-mono" style="color:var(--primary-l)" id="steps-val">—</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="steps-bar" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+              <span style="color:var(--text2)">😴 Sleep</span>
+              <span class="text-mono" style="color:var(--accent2)" id="sleep-val">—</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="sleep-bar" style="width:0%;background:linear-gradient(90deg,#64b5f6,#64b5f688)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log biometrics -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Log Today's Data</span>
+          <span class="badge badge-blue">Galaxy Watch</span>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text2);margin-bottom:14px">Manually enter data from your Galaxy Watch or health app.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Resting HR (bpm)</label>
+            <input type="number" id="bio-hr" class="form-control" placeholder="e.g. 65" min="30" max="220">
+          </div>
+          <div class="form-group">
+            <label>Steps</label>
+            <input type="number" id="bio-steps" class="form-control" placeholder="e.g. 8500" min="0" max="99999">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sleep (hours)</label>
+          <input type="number" id="bio-sleep" class="form-control" placeholder="e.g. 7.5" step="0.5" min="0" max="24">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="logBiometrics()">📊 Log Biometrics</button>
+      </div>
+
+      <!-- Insights -->
+      <div class="section-title">
+        <span class="section-icon">💡</span>
+        <h2>Insights</h2>
+      </div>
+      <div id="bio-insights">
+        <p class="text-muted text-sm">Log biometrics to see personalized insights.</p>
+      </div>
+
+      <!-- Charts -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Heart Rate History</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="hr-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Steps History</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="steps-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Sleep History</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="sleep-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Log List -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Entries</span>
+        </div>
+        <div id="bio-log-list"></div>
+      </div>
+
+    </section>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <section class="page" id="page-settings">
+
+      <div class="setup-hero">
+        <span class="hero-icon">⚙️</span>
+        <h2>Profile & Settings</h2>
+        <p>Set up your profile for accurate projections and calorie calculations.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Body Measurements</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Current Weight (lbs)</label>
+            <input type="number" id="set-weight" class="form-control" placeholder="e.g. 185" step="0.1">
+          </div>
+          <div class="form-group">
+            <label>Target Weight (lbs)</label>
+            <input type="number" id="set-target" class="form-control" placeholder="e.g. 160" step="0.1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Height (inches)</label>
+            <input type="number" id="set-height" class="form-control" placeholder="e.g. 70">
+          </div>
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="set-age" class="form-control" placeholder="e.g. 30">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sex</label>
+            <select id="set-sex" class="form-control">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Activity Level</label>
+            <select id="set-activity" class="form-control">
+              <option value="sedentary">Sedentary</option>
+              <option value="light">Light Active</option>
+              <option value="moderate">Moderate</option>
+              <option value="active">Very Active</option>
+              <option value="veryActive">Athlete</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Daily Calorie Goal (kcal)</label>
+          <input type="number" id="set-calories" class="form-control" placeholder="e.g. 1800">
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-save-settings">💾 Save Profile</button>
+      </div>
+
+      <!-- Calculated Stats -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Calculated Stats</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-label">BMR</div>
+            <div class="metric-value" style="font-size:1.1rem" id="set-bmr">—</div>
+            <div class="metric-sub">Basal Metabolic Rate</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">TDEE</div>
+            <div class="metric-value" style="font-size:1.1rem" id="set-tdee">—</div>
+            <div class="metric-sub">Total Daily Energy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projection Tweaker -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🎯 Projection Simulator</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:16px">See how changes affect your timeline:</p>
+        <div class="form-group">
+          <label>Extra Exercise Cal/Day: <span id="sim-ex-val" class="text-accent">+0</span></label>
+          <input type="range" id="sim-exercise" min="0" max="500" step="25" value="0" oninput="updateSimulation()">
+        </div>
+        <div class="form-group">
+          <label>Calorie Intake Reduction: <span id="sim-cal-val" class="text-accent">-0</span></label>
+          <input type="range" id="sim-caloric" min="0" max="500" step="25" value="0" oninput="updateSimulation()">
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:14px;margin-top:8px;text-align:center">
+          <div style="font-size:0.78rem;color:var(--text2);margin-bottom:6px">Simulated Timeline</div>
+          <div class="text-mono" style="font-size:1.4rem;color:var(--primary-l)" id="sim-result">—</div>
+          <div style="font-size:0.8rem;color:var(--text2);margin-top:4px" id="sim-result-sub">weeks to goal</div>
+        </div>
+      </div>
+
+      <!-- Data Management -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Data Management</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:14px">All data is stored locally on your device. No cloud sync.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="exportData()">📤 Export JSON</button>
+          <button class="btn btn-danger btn-sm" id="btn-reset">🗑️ Reset All Data</button>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px">About</div>
+        <p style="font-size:0.82rem;color:var(--text2);line-height:1.6">
+          <strong style="color:var(--text)">Weight Loss Tracker</strong> v1.0<br>
+          A fully offline-capable PWA for tracking weight, exercise (Stairmaster & Sauna), nutrition, vitamins, and biometrics from your Galaxy Watch.<br><br>
+          <span style="color:var(--text3)">All calculations use Mifflin-St Jeor BMR formula. Projections assume ~3,500 cal = 1 lb fat.</span>
+        </p>
+      </div>
+
+    </section>
+
+  </div><!-- /#app -->
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="dashboard">
+      <span class="nav-icon">🏠</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-page="exercise">
+      <span class="nav-icon">🪜</span>
+      <span>Exercise</span>
+    </button>
+    <button class="nav-btn" data-page="nutrition">
+      <span class="nav-icon">🥗</span>
+      <span>Nutrition</span>
+    </button>
+    <button class="nav-btn" data-page="biometrics">
+      <span class="nav-icon">💓</span>
+      <span>Biometrics</span>
+    </button>
+    <button class="nav-btn" data-page="settings">
+      <span class="nav-icon">⚙️</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="./js/app.js"></script>
+  <script src="./js/exercises.js"></script>
+  <script src="./js/nutrition.js"></script>
+  <script src="./js/biometrics.js"></script>
+  <script>
+    // ---- Collapsible ----
+    function toggleCollapsible(trigger) {
+      trigger.classList.toggle('open');
+      const body = trigger.nextElementSibling;
+      if (body) body.classList.toggle('open');
+    }
+
+    // ---- Projection Simulator ----
+    function updateSimulation() {
+      const exCal = parseInt(document.getElementById('sim-exercise').value) || 0;
+      const calReduction = parseInt(document.getElementById('sim-caloric').value) || 0;
+
+      document.getElementById('sim-ex-val').textContent = '+' + exCal;
+      document.getElementById('sim-cal-val').textContent = '-' + calReduction;
+
+      const profile = { ...App.profile };
+      profile.dailyCalorieGoal = profile.dailyCalorieGoal - calReduction;
+      const proj = calcProjection(profile, exCal, 0, 0);
+
+      const resEl = document.getElementById('sim-result');
+      const subEl = document.getElementById('sim-result-sub');
+
+      if (proj.weeks === Infinity) {
+        resEl.textContent = '∞';
+        subEl.textContent = 'Increase deficit to lose weight';
+      } else {
+        resEl.textContent = proj.weeks;
+        subEl.textContent = `weeks to goal · ${proj.lbsPerWeek} lbs/week · Est. ${proj.reachDate || '—'}`;
+      }
+    }
+
+    // ---- Export Data ----
+    function exportData() {
+      const data = {
+        profile: App.profile,
+        weightLog: App.weightLog,
+        bodyFatLog: App.bodyFatLog,
+        exerciseLog: App.exerciseLog,
+        nutritionLog: App.nutritionLog,
+        biometricsLog: App.biometricsLog,
+        vitamins: App.vitamins,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wlt-backup-' + new Date().toISOString().split('T')[0] + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data exported!', '📤');
+    }
+
+    // Update streak display
+    function updateStreakDisplay() {
+      const sc = document.getElementById('streak-count');
+      if (sc) sc.textContent = (App.streaks.currentStreak || 0) + ' days';
+    }
+
+    // Patch renderDashboard to also update streak count
+    const _origRender = window.renderDashboard;
+    // override renderStreakDots to also update badge
+    const _origStreakDots = window.renderStreakDots || function(){};
+
+    // ---- Nutrition page dual calorie display ----
+    const _origNutStats = renderNutritionStats;
+    // Patch to update second instances
+    window.renderNutritionStats = function() {
+      _origNutStats();
+      const goal = App.profile.dailyCalorieGoal;
+      const todayLog = App.nutritionLog.filter(n => n.date === todayStr());
+      const totCal = todayLog.reduce((s,n) => s+n.calories, 0);
+      if (el('nut-cal-goal2')) el('nut-cal-goal2').textContent = goal;
+      if (el('nut-cal-remain2')) el('nut-cal-remain2').textContent = Math.max(0, goal - totCal);
+    };
+
+    // Sync bio bonus label on dashboard
+    const _origBioScore = window.renderBiometricsPage;
+    function syncDashBioBonus() {
+      const latest = App.biometricsLog.length ? App.biometricsLog[App.biometricsLog.length-1] : null;
+      const score = calcBiometricScore(latest);
+      const bonus = biometricScoreToCalorieBonus(score);
+      const lbl = document.getElementById('bio-bonus-label-dash');
+      if (lbl) lbl.textContent = (bonus >= 0 ? '+' : '') + bonus + ' cal/day from score';
+    }
+
+    // Hook into DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+      updateStreakDisplay();
+      syncDashBioBonus();
+    });
+  </script>
+</body>
+</html>

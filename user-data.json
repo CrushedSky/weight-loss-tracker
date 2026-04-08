@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "currentWeight": 0,
+    "targetWeight": 0,
+    "height": 0,
+    "age": 0,
+    "sex": "male",
+    "activityLevel": "moderate",
+    "dailyCalorieGoal": 2000,
+    "setupComplete": false
+  },
+  "weightLog": [],
+  "bodyFatLog": [],
+  "exerciseLog": [],
+  "nutritionLog": [],
+  "biometricsLog": [],
+  "vitamins": {
+    "vitaminD": 0,
+    "vitaminC": 0,
+    "b12": 0,
+    "omega3": 0,
+    "magnesium": 0,
+    "zinc": 0
+  },
+  "streaks": {
+    "currentStreak": 0,
+    "lastLogDate": null
+  },
+  "preferences": {
+    "weightUnit": "lbs",
+    "theme": "dark"
+  }
+}
